@@ -381,8 +381,7 @@ const unsigned char *strstr_MUR_symb(const unsigned char *string, const unsigned
     size_t len_sub_str = strlen((const char *)substring);
 
     // создаем массив для хранения посоледних вхождений символов
-    size_t *last_occ_symb = (size_t *)calloc(UCHAR_MAX + 1, sizeof(size_t));
-    assert(last_occ_symb != NULL);
+    size_t last_occ_symb[UCHAR_MAX + 1] = {};
 
     // сначала заполняем его -1
     for (size_t idx = 0; idx < UCHAR_MAX + 1; idx++)
@@ -407,13 +406,11 @@ const unsigned char *strstr_MUR_symb(const unsigned char *string, const unsigned
         {
             if (!idx_from_end)
             {
-                free(last_occ_symb);
                 return string + idx;
             }
         }
         // иначе увеличиваем индекс элемента, которым закончится проверка в след итерации цикла
         idx += idx_from_end - last_occ_symb[string[idx + idx_from_end]];
     }
-    free(last_occ_symb);
     return NULL;
 }
