@@ -33,4 +33,8 @@ void print_getline_tests(void);
 
 void print_strstr_mur_symb_tests(void);
 
+void test_triangle(void);
+
+void test_romb(void);
+
 #endif // TESTS_H

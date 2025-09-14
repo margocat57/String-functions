@@ -5,6 +5,8 @@
 #include <locale.h>
 #include <limits.h>
 #include <math.h>
+#include "color_output.h"
+#include "structures_consts.h"
 
 int my_puts(const char *str)
 {
@@ -372,16 +374,14 @@ int my_atoi(const char *str)
 
 const unsigned char *strstr_MUR_symb(const unsigned char *string, const unsigned char *substring)
 {
-    // красивая особенность size_t - она не хранит отрицательных значений, а нам это и не надо
-    // потому что вхождения символов не могут быть отрицательными
-    // но хранит -1 как максимальное значение size_t
     assert(string != NULL);
     assert(substring != NULL);
     size_t len_str = strlen((const char *)string);
     size_t len_sub_str = strlen((const char *)substring);
+    assert(len_str >= len_sub_str);
 
     // создаем массив для хранения посоледних вхождений символов
-    size_t last_occ_symb[UCHAR_MAX + 1] = {};
+    ssize_t last_occ_symb[UCHAR_MAX + 1] = {};
 
     // сначала заполняем его -1
     for (size_t idx = 0; idx < UCHAR_MAX + 1; idx++)
@@ -414,3 +414,168 @@ const unsigned char *strstr_MUR_symb(const unsigned char *string, const unsigned
     }
     return NULL;
 }
+
+// getter
+int triangle_x_y(triangle *tr)
+{
+    assert(tr != NULL);
+    if (tr->x < tr->y)
+    {
+        return *(int *)((size_t)tr->data + (tr->y * (tr->y + 1) / 2 - 1 - (tr->y - 1 - tr->x)) * sizeof(int));
+        // *(data + y * (y + 1) / 2 - 1 - (y - 1 - x))
+    }
+    else
+    {
+        fprintf(stderr, RED("Ошибка - обращение к несуществующему элементу массива"));
+        return -1;
+    }
+}
+
+// setter
+void fill_triangle_x_y(triangle *tr, int arg)
+{
+    assert(tr != NULL);
+    if (tr->x < tr->y)
+    {
+        *(tr->data + tr->y * (tr->y + 1) / 2 - 1 - (tr->y - 1 - tr->x)) = arg;
+    }
+    else
+    {
+        fprintf(stderr, RED("Ошибка - обращение к несуществующему элементу массива"));
+    }
+}
+
+void print_triangle(triangle *tr, int size)
+{
+    // y^2 + y - 2*size = 0
+    int y_max = (-1 + sqrt(1 + 8 * size)) / 2;
+    tr->y = 1;
+    tr->x = 0;
+
+    while (tr->y <= y_max)
+    {
+        tr->x = 0;
+        while (tr->x < tr->y)
+        {
+            printf("[%d][%d] = %d\t", tr->y, tr->x, triangle_x_y(tr));
+            (tr->x)++;
+        }
+        printf("\n");
+        (tr->y)++;
+    }
+}
+
+// важное условие - гарантируется, что массив можно представить в виде ромба n * n
+
+int find_max_x_romb(int num_of_elem)
+{
+    int sum = 0;
+    int start_size = 1;
+    if (num_of_elem % 2 == 0)
+    {
+        start_size = 2;
+    }
+    for (int i = start_size;; i += 2)
+    {
+        if (sum + i < num_of_elem)
+        {
+            sum += i;
+            sum *= 2;
+        }
+        else
+        {
+            if (num_of_elem % 2 == 0)
+            {
+                return i - 2;
+            }
+            return i;
+        }
+    }
+}
+
+int *ptr_romb_x_y(romb *romb1)
+{
+    assert(romb1 != NULL);
+    int max_len_string_romb = find_max_x_romb(romb1->size);
+    int y_max = max_len_string_romb - 1;
+
+    if (romb1->size % 2 != 0)
+    {
+        assert(romb1->y >= 0.5 * romb1->x && romb1->y <= y_max - 0.5 * romb1->x);
+        if ((romb1->y + 1) * (romb1->y + 1) - (2 * romb1->y - romb1->x) < (romb1->size / 2 + max_len_string_romb / 2))
+        {
+            return romb1->data + (romb1->y + 1) * (romb1->y + 1) - 1 - (2 * romb1->y - romb1->x);
+        }
+        return romb1->data + romb1->size - 1 - (((y_max - romb1->y) + 1) * ((y_max - romb1->y) + 1) - 1 - romb1->x);
+    }
+    else if (romb1->size % 2 == 0)
+    {
+        assert(romb1->x <= 2 * romb1->y + 1 && romb1->y <= y_max + 0.5 - 0.5 * romb1->x);
+        if ((romb1->y + 1) * (romb1->y + 2) - 1 - (2 * romb1->y + 1 - romb1->x) < romb1->size / 2)
+        {
+            return romb1->data + (romb1->y + 1) * (romb1->y + 2) - 1 - (2 * romb1->y + 1 - romb1->x);
+        }
+        else
+        {
+            return romb1->data + romb1->size - 1 - (((y_max - romb1->y) + 1) * ((y_max - romb1->y) + 2) - 1 - romb1->x);
+        }
+    }
+}
+
+void fill_romb_x_y(romb *romb1, int arg)
+{
+    assert(romb1 != NULL);
+    int *ptr_romb = ptr_romb_x_y(romb1);
+    *ptr_romb = arg;
+}
+
+int min(int a, int b)
+{
+    return a < b ? a : b;
+}
+
+void print_romb_x_y(romb *romb1)
+{
+    int y_max = find_max_x_romb(romb1->size) - 1;
+    int x = 0;
+    for (int y = 0; y <= y_max; y++, printf("\n"))
+    {
+        x = 0;
+        romb1->x = x;
+        romb1->y = y;
+        while ((romb1->size % 2 == 0 && romb1->x <= min(2 * romb1->y + 1, 2 * (y_max + 0.5 - romb1->y))) ||
+               (romb1->size % 2 != 0 && romb1->x <= min(2 * romb1->y, 2 * (y_max - romb1->y))))
+        {
+            printf("[%d][%d] = %d\t", y, x, *ptr_romb_x_y(romb1));
+            x++;
+            romb1->x = x;
+        }
+    }
+}
+
+/*
+int max_romb_x_y(int *data, int size)
+{
+    int y_max = find_max_x_romb(size) - 1;
+    int x = 0;
+    int y = 0;
+    int max = *ptr_romb_x_y(data, x, y, size);
+    for (; y <= y_max; y++)
+    {
+        x = 0;
+        while ((size % 2 == 0 && x <= min(2 * y + 1, 2 * (y_max + 0.5 - y))) ||
+               (size % 2 != 0 && x <= min(2 * y, 2 * (y_max - y))))
+        {
+            if (*ptr_romb_x_y(data, x, y, size) > max)
+            {
+                max = *ptr_romb_x_y(data, x, y, size);
+            }
+            x++;
+        }
+    }
+    return max;
+}
+*/
+
+// структура ромб структура треугольник как с экуатион парамс
+// структура матрица и операции над ними: +, -, умножение и деление на константу и друг друга

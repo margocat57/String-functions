@@ -47,5 +47,9 @@ int main()
 
     print_strstr_mur_symb_tests();
 
+    test_triangle();
+
+    test_romb();
+
     return 0;
 }

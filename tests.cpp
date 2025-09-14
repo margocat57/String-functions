@@ -3,6 +3,7 @@
 #include <string.h>
 #include "string_func.h"
 #include "color_output.h"
+#include "structures_consts.h"
 
 void print_puts_tests(void)
 {
@@ -295,7 +296,7 @@ void print_atoi_tests(void)
         "+-15",
         "-+15",
         "-+-15",
-        "+-+15"}; // TODO
+        "+-+15"};
 
     int tests_atoi_len = sizeof(tests_atoi) / sizeof(tests_atoi[0]);
 
@@ -564,4 +565,90 @@ void print_strstr_mur_symb_tests(void)
             fprintf(stderr, RED("Хотя должен быть %s"), ideal);
         }
     }
+}
+
+void test_triangle(void)
+{
+    int test_data1[] = {
+        1,
+        2, 3,
+        4, 5, 6,
+        7, 8, 9, 10,
+        11, 12, 13, 14, 15};
+    int y_0 = 5;
+    int x_0 = 2;
+    triangle tr1 = {
+        .data = (int *)test_data1,
+        .x = x_0,
+        .y = y_0};
+    printf("data[%d] = %d\n", 12, test_data1[12]);
+    printf("data[%d][%d] = %d\n", 5, 2, triangle_x_y(&tr1));
+    fill_triangle_x_y(&tr1, 130);
+    y_0 = 4;
+    x_0 = 4;
+    tr1.x = x_0;
+    tr1.y = y_0;
+    printf("data[%d][%d] = %d\n", 5, 2, triangle_x_y(&tr1));
+    printf("%d\n", triangle_x_y(&tr1));
+    print_triangle(&tr1, sizeof(test_data1) / sizeof(*test_data1));
+}
+
+void test_romb(void)
+{
+    int test_data1[] = {
+        0,
+        1, 2, 3,
+        4, 5, 6, 7, 8,
+        9, 10, 11, 12, 13, 14, 15,
+        16, 17, 18, 19, 20,
+        21, 22, 23,
+        24};
+    int len_data1 = sizeof(test_data1) / sizeof(test_data1[0]);
+    int x_0 = 2;
+    int y_0 = 3;
+    romb r1 = {.data = (int *)test_data1, .x = x_0, .y = y_0, .size = len_data1};
+
+    printf("data1[%d] = %d\n", 11, test_data1[11]);
+    printf("data1[%d][%d] = %d\n", y_0, x_0, *ptr_romb_x_y(&r1));
+    fill_romb_x_y(&r1, 110);
+    printf("data1[%d][%d] = %d\n", y_0, x_0, *ptr_romb_x_y(&r1));
+
+    y_0 = 4;
+    x_0 = 2;
+    r1.x = x_0;
+    r1.y = y_0;
+    printf("data1[%d][%d] = %d\n", y_0, x_0, *ptr_romb_x_y(&r1));
+    fill_romb_x_y(&r1, 180);
+    printf("data1[%d][%d] = %d\n", y_0, x_0, *ptr_romb_x_y(&r1));
+
+    print_romb_x_y(&r1);
+    // printf("max = %d\n", max_romb_x_y((int *)test_data1, len_data1));
+
+    int test_data2[] = {
+        0, 1,
+        2, 3, 4, 5,
+        6, 7, 8, 9, 10, 11,
+        12, 13, 14, 15, 16, 17,
+        18, 19, 20, 21,
+        22, 23};
+    int len_data2 = sizeof(test_data2) / sizeof(test_data2[0]);
+
+    int x_1 = 4;
+    int y_1 = 2;
+    romb r2 = {.data = (int *)test_data2, .x = x_1, .y = y_1, .size = len_data2};
+    printf("data2[%d] = %d\n", 10, test_data2[10]);
+    printf("data2[%d][%d] = %d\n", y_1, x_1, *ptr_romb_x_y(&r2));
+    fill_romb_x_y(&r2, 100);
+    printf("data2[%d][%d] = %d\n", y_1, x_1, *ptr_romb_x_y(&r2));
+
+    x_1 = 2;
+    y_1 = 4;
+    r2.x = x_1;
+    r2.y = y_1;
+    printf("data2[%d][%d] = %d\n", y_1, x_1, *ptr_romb_x_y(&r2));
+    fill_romb_x_y(&r2, 200);
+    printf("data2[%d][%d] = %d\n", y_1, x_1, *ptr_romb_x_y(&r2));
+
+    print_romb_x_y(&r2);
+    // printf("max = %d\n", max_romb_x_y((int *)test_data2, len_data2));
 }
